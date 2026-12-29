@@ -7,6 +7,8 @@ This project simulates advertising data, cleans it, calculates the KPIs, compare
 Pandas, MapReduce and Spark on up to 10 million records, and recommends a budget
 split. All data is simulated.
 
+![Budget planner](screenshots/7_dashboard_planner.png)
+
 ## Result
 
 | Platform | Recommended share | Old share |
@@ -52,3 +54,5 @@ skipped. For another budget: `python src/recommend.py --budget 2000000`
 | 8 | `tests/test_project.py` | Automated tests |
 
 `Project_Report.pdf` explains the method and the results.
+
+![ROAS by campaign and platform](charts/campaign_platform.png)

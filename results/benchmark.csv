@@ -1,0 +1,13 @@
+rows,engine,seconds,rows_per_second,peak_mb,startup_seconds,repeats,same_answer
+10000,Pandas,0.0059,1703001,91.0,0.0,3,True
+10000,MapReduce,0.0126,791325,91.0,0.0,3,True
+10000,Spark,0.3509,28495,,3.71,3,True
+100000,Pandas,0.0454,2201326,101.0,0.0,3,True
+100000,MapReduce,0.0467,2143024,91.0,0.0,3,True
+100000,Spark,0.376,265966,,3.62,3,True
+1000000,Pandas,0.3865,2587244,232.0,0.0,3,True
+1000000,MapReduce,0.3974,2516511,91.0,0.0,3,True
+1000000,Spark,0.8489,1177933,,3.61,3,True
+10000000,Pandas,3.8312,2610133,1169.0,0.0,3,True
+10000000,MapReduce,3.7452,2670087,91.0,0.0,3,True
+10000000,Spark,5.2659,1899003,,3.67,3,True

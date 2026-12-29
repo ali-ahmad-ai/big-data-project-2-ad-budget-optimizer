@@ -1,0 +1,28 @@
+{
+ "raw": 1005000,
+ "clean": 985000,
+ "added": {
+  "badly_written_names": 5000,
+  "missing_text": 5000,
+  "missing_numbers": 5000,
+  "negative_values": 5000,
+  "impossible_counts": 5000,
+  "duplicate_rows": 5000
+ },
+ "found": {
+  "badly_written_names": 5000,
+  "missing_text": 5000,
+  "duplicate_rows": 5000,
+  "missing_numbers": 5000,
+  "negative_values": 5000,
+  "impossible_counts": 5000
+ },
+ "action": {
+  "badly_written_names": "corrected",
+  "missing_text": "set to \"Unknown\"",
+  "duplicate_rows": "extra copy removed",
+  "missing_numbers": "row removed",
+  "negative_values": "row removed",
+  "impossible_counts": "row removed"
+ }
+}

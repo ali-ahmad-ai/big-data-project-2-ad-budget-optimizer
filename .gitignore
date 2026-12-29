@@ -1,0 +1,6 @@
+data/*
+!data/ads_10000.csv
+!data/ads_100000.csv
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/

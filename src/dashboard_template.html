@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Digital Advertising Budget Optimizer</title>
+<style>
+:root{color-scheme:light;--ink:#191919;--sub:#5f5f5f;--line:#e3e3e3;--blue:#257de0;--old:#b5b5b5}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1120px;margin:auto;padding:24px 16px 48px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:17px;margin:0 0 12px}p{margin:0 0 12px;color:var(--sub)}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px;margin-top:16px;min-width:0}
+.filters{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+label{font-size:13px;color:var(--sub);display:flex;flex-direction:column;gap:4px}
+select{font:inherit;color:var(--ink);padding:8px 10px;border:1px solid #bbb;border-radius:7px;background:#fff;min-width:150px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:10px;margin-top:16px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.tile span{font-size:13px;color:var(--sub)}.tile b{display:block;font-size:19px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.bar{display:grid;grid-template-columns:minmax(92px,150px) 1fr 58px;gap:10px;align-items:center;padding:4px 0;font-size:14px}
+.bar i{display:block;height:14px;background:var(--blue);border-radius:0 4px 4px 0;min-width:2px}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.pair i+i{background:var(--old);margin-top:2px}
+.pair em{line-height:1.2;font-size:13px}.pair em small{color:var(--sub);font-size:13px}
+.key{display:flex;gap:16px;font-size:13px;color:var(--sub);margin-bottom:6px}
+.key s{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}th{color:var(--sub);font-weight:600}
+input[type=range]{width:240px;max-width:100%;accent-color:var(--blue);height:26px}
+output{font-weight:700;color:var(--ink);font-size:15px}
+.big{font-size:18px;color:var(--ink)}svg{width:100%;height:auto;display:block}
+@media(max-width:760px){.two{grid-template-columns:1fr;gap:0}select{min-width:0;width:100%}.filters label{flex:1 1 140px}}
+</style></head><body><main>
+<h1>Digital Advertising Budget Optimizer</h1>
+<p>Simulated 2025 data for five platforms. These are not real market figures.</p>
+<section class="card" style="margin-top:12px"><h2>Budget planner</h2>
+<div class="filters" style="margin:0 0 14px">
+<label>Budget <output id="bo"></output><input type="range" id="budget" min="250000" max="4000000" step="50000" value="1000000"></label>
+<label>Most for one platform <output id="co"></output><input type="range" id="cap" min="25" max="80" step="5" value="40"></label></div>
+<p class="big" id="answer"></p>
+<div class="key"><span><s style="background:var(--blue)"></s>Recommended</span><span><s style="background:var(--old)"></s>Old spending</span></div>
+<div id="plan"></div>
+<div class="scroll"><table id="plant"></table></div>
+</section>
+<h2 style="margin:30px 0 0">Performance</h2>
+<div class="filters">
+<label>Platform<select id="fp"></select></label><label>Campaign<select id="fc"></select></label>
+<label>Month<select id="fm"></select></label></div>
+<div class="tiles" id="tiles"></div>
+<div class="two"><section class="card"><h2>ROAS by platform</h2><div id="bp"></div></section>
+<section class="card"><h2>ROAS by campaign</h2><div id="bc"></div></section></div>
+<section class="card"><h2>Revenue by month, Rs. million</h2><div id="line"></div></section>
+<div class="two"><section class="card"><h2>Audience</h2><label style="margin-bottom:10px">Group by<select id="fg"></select></label><div id="ba"></div></section>
+<section class="card"><h2>Speed: seconds to total each file</h2><div class="scroll"><table id="bench"></table></div></section></div>
+<section class="card"><h2>All platform KPIs</h2><div class="scroll"><table id="kt"></table></div></section>
+</main><script>
+const D=/*DATA*/null,$=i=>document.getElementById(i),N=D.platform.length,MIN=.05;
+const fmt=(v,d=0)=>Number.isFinite(v)?v.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d}):"–";
+const money=v=>v>=1e9?`Rs. ${fmt(v/1e9,2)}bn`:`Rs. ${fmt(v/1e6,1)}m`;
+const MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function fill(id,list,all,text){$(id).innerHTML=(all?`<option value="-1">${all}</option>`:"")+list.map((v,i)=>`<option value="${i}">${text?text(v):v}</option>`).join("")}
+fill("fp",D.platform,"All platforms");fill("fc",D.campaign,"All campaigns");
+fill("fm",D.month,"All of 2025",v=>MN[+v.slice(5)-1]);fill("fg",Object.keys(D.cubes));
+// totals of the filtered rows, grouped by one column (0 platform, 1 campaign, 2 month, 3 group)
+function total(cube,col,skip){const f=[+$("fp").value,+$("fc").value,+$("fm").value],o={};
+ for(const r of cube.rows){if(f.some((v,i)=>v>=0&&i!==skip&&r[i]!==v))continue;
+  const t=o[col<0?0:r[col]]??=[0,0,0,0,0];for(let j=0;j<5;j++)t[j]+=r[4+j]}return o}
+const roas=t=>t[4]/t[2];
+function bars(id,o,names){const e=Object.entries(o).map(([k,t])=>[names[k],roas(t)]).sort((a,b)=>b[1]-a[1]),m=Math.max(...e.map(x=>x[1]));
+ $(id).innerHTML=e.length?e.map(([n,v])=>`<div class="bar" title="${n}: ROAS ${fmt(v,2)}"><span>${n}</span><div><i style="width:${100*v/m}%"></i></div><em>${fmt(v,2)}</em></div>`).join(""):"<p>No ads match these filters.</p>"}
+function perf(){const c=D.cubes.Age,t=total(c,-1)[0];
+ $("tiles").innerHTML=(t?[["Spend",money(t[2])],["Revenue",money(t[4])],["ROAS",fmt(roas(t),2)],["CTR",fmt(100*t[1]/t[0],2)+"%"],["CPC","Rs. "+fmt(t[2]/t[1],2)],["CPA","Rs. "+fmt(t[2]/t[3])],["Conversion rate",fmt(100*t[3]/t[1],2)+"%"]]:[["No ads match these filters","–"]]).map(([a,b])=>`<div class="tile"><span>${a}</span><b>${b}</b></div>`).join("");
+ const bp=total(c,0,0);bars("bp",bp,D.platform);bars("bc",total(c,1,1),D.campaign);
+ const g=D.cubes[Object.keys(D.cubes)[+$("fg").value]];bars("ba",total(g,3),g.names);
+ $("kt").innerHTML="<tr><th>Platform</th><th>Impressions</th><th>Clicks</th><th>Conversions</th><th>CTR</th><th>CPC</th><th>CPA</th><th>Conv. rate</th><th>ROAS</th></tr>"+Object.entries(bp).map(([k,t])=>`<tr><td>${D.platform[k]}</td><td>${fmt(t[0])}</td><td>${fmt(t[1])}</td><td>${fmt(t[3])}</td><td>${fmt(100*t[1]/t[0],2)}%</td><td>${fmt(t[2]/t[1],2)}</td><td>${fmt(t[2]/t[3])}</td><td>${fmt(100*t[3]/t[1],2)}%</td><td>${fmt(roas(t),2)}</td></tr>`).join("");
+ const m=total(c,2,2),v=D.month.map((_,i)=>m[i]?m[i][4]/1e6:0),mx=Math.max(...v)||1,W=1000,H=230,x=i=>40+i*(W-80)/11,y=q=>190-q/mx*150;
+ const sel=+$("fm").value;
+ $("line").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Revenue by month"><line x1="30" x2="${W-30}" y1="190" y2="190" stroke="#ccc"/><polyline fill="none" stroke="#257de0" stroke-width="2.5" points="${v.map((q,i)=>x(i)+","+y(q)).join(" ")}"/>${v.map((q,i)=>`<g><title>${MN[i]}: Rs. ${fmt(q,1)}m</title><circle cx="${x(i)}" cy="${y(q)}" r="${i===sel?8:5}" fill="#257de0" stroke="#fff" stroke-width="2"/><text x="${x(i)}" y="${y(q)-13}" text-anchor="middle" font-size="15" fill="#191919">${fmt(q)}</text><text x="${x(i)}" y="214" text-anchor="middle" font-size="15" fill="#5f5f5f">${MN[i]}</text></g>`).join("")}</svg>`}
+// same method as src/recommend.py
+function optimise(B,cap){const at=r=>D.a.map((a,i)=>Math.min(cap*B,Math.max(MIN*B,Math.exp(Math.min(50,(Math.log(a*D.b[i])-r)/(1-D.b[i]))))));
+ let lo=-50,hi=50;for(let k=0;k<200;k++){const m=(lo+hi)/2;at(m).reduce((p,q)=>p+q)>B?lo=m:hi=m}return at(hi)}
+const rev=(x,i)=>D.a[i]*x**D.b[i];
+function plan(){const B=+$("budget").value,cap=+$("cap").value/100,x=optimise(B,cap),r=x.map(rev),os=D.old.reduce((p,q)=>p+q),old=D.old.map(v=>v/os*B),or=old.map(rev);
+ const S=a=>a.reduce((p,q)=>p+q),R=S(r),O=S(or),d=100*(R/O-1);$("bo").value="Rs. "+fmt(B);$("co").value=$("cap").value+"%";
+ $("answer").innerHTML=`Expected revenue <b>Rs. ${fmt(R/1e6,2)} million</b>, ${fmt(Math.abs(d),1)}% ${d>=0?"more":"less"} than the old spending pattern.`;
+ const id=[...x.keys()].sort((p,q)=>x[q]-x[p]),mx=Math.max(...x,...old);
+ $("plan").innerHTML=id.map(i=>`<div class="bar pair"><span>${D.platform[i]}</span><div><i style="width:${100*x[i]/mx}%"></i><i style="width:${100*old[i]/mx}%"></i></div><em>${fmt(100*x[i]/B)}%<br><small>${fmt(100*old[i]/B)}%</small></em></div>`).join("");
+ $("plant").innerHTML="<tr><th>Platform</th><th>Budget (Rs.)</th><th>Expected revenue (Rs.)</th><th>Return on the last rupee</th></tr>"+id.map(i=>`<tr><td>${D.platform[i]}</td><td>${fmt(x[i])}</td><td>${fmt(r[i])}</td><td>${fmt(D.b[i]*r[i]/x[i],2)}</td></tr>`).join("")}
+const en=["Pandas","MapReduce","Spark"],rs=[...new Set(D.bench.map(b=>b.rows))];
+$("bench").innerHTML="<tr><th>Rows</th>"+en.map(e=>`<th>${e}</th>`).join("")+"</tr>"+rs.map(r=>`<tr><td>${fmt(r)}</td>`+en.map(e=>{const b=D.bench.find(b=>b.rows===r&&b.engine===e);return`<td>${b?fmt(b.seconds,2):"Not run yet"}</td>`}).join("")+"</tr>").join("");
+["fp","fc","fm","fg"].forEach(i=>$(i).onchange=perf);["budget","cap"].forEach(i=>$(i).oninput=plan);perf();plan();
+</script></body></html>
